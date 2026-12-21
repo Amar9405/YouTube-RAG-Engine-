@@ -1,5 +1,8 @@
 import sys
 import types
+from src.tools.youtube_loader import get_transcript, split_transcript
+from src.agent.retriever import build_vector_store, get_multiquery_reranking_retriever, get_embeddings
+from src.agent.rag_pipeline import build_rag_chain, get_llm
 
 # --- RAGAS compatibility shim (MUST BE AT THE VERY TOP) ---
 _MODULE = "langchain_community.chat_models.vertexai"
@@ -21,7 +24,7 @@ from langchain_core.outputs import LLMResult
 
 from ingestion import get_transcript, split_transcript
 from retrieval import build_vector_store, get_multiquery_reranking_retriever, get_embeddings
-from generation import build_rag_chain, get_llm
+from src.agent.generation import build_rag_chain, get_llm
 
 load_dotenv()
 
