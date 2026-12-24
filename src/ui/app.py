@@ -1,6 +1,13 @@
 import html
+import sys
+from pathlib import Path
 
 import streamlit as st
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
 from src.utils import config  # noqa: F401 - loads .env & LangSmith vars early
 from src.tools.youtube_loader import get_transcript, split_transcript, extract_video_id
 from src.agent.rag_pipeline import build_rag_chain
