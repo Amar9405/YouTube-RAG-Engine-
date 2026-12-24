@@ -1,0 +1,15 @@
+streamlit
+python-dotenv
+langchain
+langchain-core
+langchain-community
+langchain-classic
+langchain-groq
+langchain-huggingface
+langchain-text-splitters
+langsmith
+faiss-cpu
+sentence-transformers
+huggingface-hub
+tiktoken
+youtube-transcript-api

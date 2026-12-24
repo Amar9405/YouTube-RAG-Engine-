@@ -96,7 +96,7 @@ def run_eval():
         run_config=RunConfig(max_workers=1, timeout=120)
     )
     
-    print("\n✅ FINAL SCORES:")
+    print("\n FINAL SCORES:")
     print(result.to_pandas())
 
 if __name__ == "__main__":
