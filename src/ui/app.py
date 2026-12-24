@@ -18,7 +18,7 @@ st.set_page_config(
     page_title="TubeTalk AI — YouTube RAG",
     page_icon="🎬",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 OFF_TOPIC_RESPONSE = (
@@ -74,6 +74,11 @@ st.markdown(
     /* ---------- Base & Streamlit chrome ---------- */
     html, body, .stApp {
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+    img, video, svg {
+        max-width: 100%;
     }
     #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
@@ -441,6 +446,192 @@ st.markdown(
     [data-testid="stAlert"] {
         border-radius: 12px;
     }
+
+    /* ---------- Responsive: tablet & mobile ---------- */
+    @media (max-width: 768px) {
+        [data-testid="stAppViewContainer"],
+        [data-testid="stMain"],
+        section.main {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        .block-container,
+        [data-testid="stMainBlockContainer"] {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 1rem 0.75rem 4rem 0.75rem !important;
+        }
+        [data-testid="stBottomBlockContainer"] {
+            max-width: 100% !important;
+            width: 100% !important;
+            margin-left: 0;
+            margin-right: 0;
+            padding: 0.5rem 0.75rem 0.75rem 0.75rem !important;
+        }
+        [data-testid="stBottomBlockContainer"] > div {
+            max-width: 100% !important;
+        }
+
+        /* Typography & header scaling */
+        .main-header {
+            padding: 0.2rem 0 0.9rem 0;
+            margin-bottom: 1.15rem;
+        }
+        .main-header-eyebrow {
+            font-size: 0.64rem;
+            letter-spacing: 0.08em;
+        }
+        .main-header h1 {
+            font-size: 1.5rem;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+        .main-header p {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-top: 0.35rem;
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 1.6rem 1rem;
+            border-radius: 16px;
+        }
+        .empty-state-title {
+            font-size: 1.02rem;
+        }
+        .empty-state-text {
+            font-size: 0.86rem;
+        }
+
+        /* Sidebar fits the viewport when opened */
+        section[data-testid="stSidebar"] {
+            width: min(85vw, 320px) !important;
+            max-width: 100vw !important;
+            min-width: 0 !important;
+            overflow-x: hidden;
+        }
+        [data-testid="stSidebarContent"] {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            overflow-x: hidden;
+        }
+        [data-testid="stSidebar"] .stButton > button,
+        [data-testid="stSidebar"] [data-testid="stButton"] > button {
+            width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        [data-testid="stSidebar"] [data-baseweb="input"],
+        [data-testid="stSidebar"] [data-baseweb="input"] input {
+            max-width: 100%;
+        }
+        [data-testid="stSidebar"] .video-card {
+            max-width: 100%;
+        }
+
+        /* Buttons & inputs: tap-friendly and wrapping */
+        .stButton > button,
+        [data-testid="stButton"] > button {
+            min-height: 44px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.35;
+        }
+        [data-testid="stTextInput"] input,
+        [data-testid="stChatInput"] textarea {
+            min-height: 44px;
+            font-size: 16px;
+        }
+        .st-key-starter_chips [data-testid="stButton"] > button {
+            min-height: 44px;
+            height: auto;
+            padding: 0.7rem 0.85rem !important;
+        }
+        .st-key-starter_chips [data-testid="stButton"] > button p {
+            font-size: 0.86rem;
+            overflow-wrap: anywhere;
+        }
+
+        /* Chat messages */
+        [data-testid="stChatMessage"],
+        .stChatMessage[data-testid="stChatMessage"] {
+            padding: 0.8rem 0.85rem;
+            margin-bottom: 0.35rem;
+            gap: 0.6rem;
+            border-radius: 14px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        [data-testid="stChatMessageContent"] {
+            font-size: 0.92rem;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        [data-testid="stChatMessageContent"] pre,
+        [data-testid="stChatMessageContent"] table {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        /* Chat input bar */
+        [data-testid="stChatInput"] {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        [data-testid="stChatInput"] > div {
+            max-width: 100% !important;
+            border-radius: 14px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        /* Stack multi-column layouts cleanly at full width */
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: column !important;
+            flex-wrap: wrap !important;
+            gap: 0.55rem !important;
+            align-items: stretch !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+        [data-testid="stHorizontalBlock"] > [data-testid="column"],
+        [data-testid="column"],
+        [data-testid="stColumn"] {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+        .st-key-starter_chips [data-testid="stHorizontalBlock"] > div {
+            width: 100% !important;
+            min-width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .block-container,
+        [data-testid="stMainBlockContainer"] {
+            padding: 0.75rem 0.55rem 3.5rem 0.55rem !important;
+        }
+        [data-testid="stBottomBlockContainer"] {
+            padding: 0.4rem 0.55rem 0.6rem 0.55rem !important;
+        }
+        .main-header h1 {
+            font-size: 1.3rem;
+        }
+        .brand-title {
+            font-size: 1.05rem;
+        }
+        [data-testid="stChatMessage"],
+        .stChatMessage[data-testid="stChatMessage"] {
+            padding: 0.65rem 0.7rem;
+            gap: 0.45rem;
+        }
+        [data-testid="stChatMessageContent"] {
+            font-size: 0.88rem;
+        }
+    }
 </style>
 """,
     unsafe_allow_html=True,
@@ -480,108 +671,44 @@ with st.sidebar:
     )
     st.divider()
 
-    input_mode = st.radio(
-        "Transcript source",
-        ["YouTube URL", "Paste Transcript"],
-        horizontal=True,
-        key="input_mode",
+    video_input = st.text_input(
+        "YouTube Video URL or ID",
+        value="sRH-XlBE2cQ",
+        placeholder="https://www.youtube.com/watch?v=...",
     )
-
-    video_input = ""
-    pasted_title = ""
-    pasted_text = ""
-    if input_mode == "YouTube URL":
-        video_input = st.text_input(
-            "YouTube Video URL or ID",
-            value="sRH-XlBE2cQ",
-            placeholder="https://www.youtube.com/watch?v=...",
-        )
-    else:
-        pasted_title = st.text_input(
-            "Video title / label (optional)",
-            placeholder="e.g., My Lecture Recording",
-            key="pasted_title",
-        )
-        pasted_text = st.text_area(
-            "Paste video transcript",
-            height=200,
-            placeholder="Paste English or Hindi transcript here...",
-            key="pasted_transcript",
-        )
 
     col1, col2 = st.columns([3, 2])
     with col1:
-        load_clicked = st.button(
-            "Load Video" if input_mode == "YouTube URL" else "Load Transcript",
-            type="primary",
-            width="stretch",
-        )
+        load_clicked = st.button("Load Video", type="primary", width="stretch")
     with col2:
         if st.button("Clear Chat", width="stretch", disabled=not st.session_state.messages):
             st.session_state.messages = []
             st.rerun()
 
     if load_clicked:
-        if input_mode == "Paste Transcript" and not pasted_text.strip():
-            st.warning("Please paste a transcript before loading.")
-        else:
-            spinner_text = (
-                "Fetching transcript & building vector store..."
-                if input_mode == "YouTube URL"
-                else "Building vector store..."
-            )
-            with st.spinner(spinner_text):
-                try:
-                    if input_mode == "YouTube URL":
-                        vid = extract_video_id(video_input)
-                        text = get_transcript(vid)
-                        source_type = "youtube"
-                        source_label = vid
-                        video_id = vid
-                        success_message = "Video indexed and ready!"
-                        chunks = split_transcript(text, vid)
-                    else:
-                        source_label = pasted_title.strip() or "Pasted Transcript"
-                        source_type = "pasted"
-                        video_id = None
-                        success_message = "Transcript indexed and ready!"
-                        chunks = split_transcript(pasted_text, "pasted_transcript")
+        with st.spinner("Fetching transcript & building vector store..."):
+            try:
+                vid = extract_video_id(video_input)
+                text = get_transcript(vid)
+                chunks = split_transcript(text, vid)
+                vs = build_vector_store(chunks)
 
-                    vs = build_vector_store(chunks)
+                retriever = get_multiquery_reranking_retriever(vs)
 
-                    retriever = get_multiquery_reranking_retriever(vs)
+                st.session_state.chain = build_rag_chain(retriever)
+                st.session_state.retriever = retriever
+                st.session_state.video_id = vid
+                st.session_state.source_type = "youtube"
+                st.session_state.source_label = vid
+                st.session_state.messages = []
+                st.session_state.pending_prompt = None
 
-                    st.session_state.chain = build_rag_chain(retriever)
-                    st.session_state.retriever = retriever
-                    st.session_state.video_id = video_id
-                    st.session_state.source_type = source_type
-                    st.session_state.source_label = source_label
-                    st.session_state.messages = []
-                    st.session_state.pending_prompt = None
+                st.success("Video indexed and ready!")
+            except Exception as e:
+                st.error(f"Error loading video: {e}")
 
-                    st.success(success_message)
-                except Exception as e:
-                    if input_mode == "YouTube URL":
-                        st.error(f"Error loading video: {e}")
-                    else:
-                        st.error(f"Error loading transcript: {e}")
-
-    # Show active source preview card
-    if st.session_state.source_type == "pasted" and st.session_state.source_label:
-        safe_label = html.escape(st.session_state.source_label, quote=True)
-        st.divider()
-        st.markdown(
-            f"""
-<div class="video-card">
-    <div class="video-card-footer">
-        <span class="video-card-note">{safe_label}</span>
-        <span class="status-badge">● Active Transcript</span>
-    </div>
-</div>
-""",
-            unsafe_allow_html=True,
-        )
-    elif st.session_state.video_id:
+    # Show active video preview card
+    if st.session_state.video_id:
         vid = st.session_state.video_id
         safe_vid = html.escape(vid, quote=True)
         st.divider()
@@ -637,7 +764,7 @@ if st.session_state.chain is None:
         </svg>
     </div>
     <div class="empty-state-title">Load a video to get started</div>
-    <p class="empty-state-text">Paste a YouTube URL or video ID in the sidebar and click <strong>Load Video</strong>, or switch to <strong>Paste Transcript</strong> if YouTube blocks cloud requests. We'll index the transcript and have your answers ready in seconds.</p>
+    <p class="empty-state-text">Paste a YouTube URL or video ID in the sidebar and click <strong>Load Video</strong>. We'll fetch the transcript, index it, and have your answers ready in seconds.</p>
     <div class="empty-state-hint">Use the sidebar to load your first video</div>
 </div>
 """,
