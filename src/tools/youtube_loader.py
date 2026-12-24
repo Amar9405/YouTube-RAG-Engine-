@@ -1,6 +1,15 @@
+import os
 from urllib.parse import urlparse, parse_qs
+
+import requests
 from youtube_transcript_api import YouTubeTranscriptApi
-from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFound
+from youtube_transcript_api._errors import (
+    IpBlocked,
+    NoTranscriptFound,
+    RequestBlocked,
+    TranscriptsDisabled,
+    VideoUnavailable,
+)
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langsmith import traceable
@@ -41,16 +50,63 @@ def extract_video_id(url_or_id: str) -> str:
 
 @traceable(name="fetch_youtube_transcript", run_type="tool")
 def get_transcript(video_id: str) -> str:
-    """Fetches transcript, trying English first, then Hindi."""
+    """Fetches transcript, using FreeTranscript API when configured, else YouTubeTranscriptApi."""
     video_id = extract_video_id(video_id)
+
+    api_key = os.getenv("FREETRANSCRIPT_API_KEY")
+    if not api_key:
+        try:
+            import streamlit as st
+
+            api_key = st.secrets.get("FREETRANSCRIPT_API_KEY")
+        except Exception:
+            api_key = None
+
+    if api_key:
+        try:
+            response = requests.get(
+                "https://api.freetranscriptapi.com/v1/transcript",
+                headers={"Authorization": f"Bearer {api_key}"},
+                params={"video_url": video_id},
+                timeout=20,
+            )
+            data = response.json()
+            transcript = data.get("transcript", []) if isinstance(data, dict) else []
+            if isinstance(transcript, str):
+                parts = [transcript]
+            elif isinstance(transcript, list):
+                parts = []
+                for item in transcript:
+                    if isinstance(item, dict):
+                        text = item.get("text", "")
+                    elif isinstance(item, str):
+                        text = item
+                    else:
+                        text = ""
+                    if text:
+                        parts.append(text)
+            else:
+                parts = []
+            text = " ".join(parts).strip()
+            if text:
+                return text
+        except Exception:
+            pass
 
     try:
         transcript_list = YouTubeTranscriptApi().fetch(video_id, languages=["en", "hi"])
         return " ".join(snippet.text for snippet in transcript_list)
+    except (RequestBlocked, IpBlocked):
+        raise Exception(
+            "YouTube blocked automated requests from this cloud server IP. "
+            "Please use the 'Paste Transcript' tab in the sidebar."
+        )
     except TranscriptsDisabled:
         raise Exception("Captions are disabled for this video.")
     except NoTranscriptFound:
         raise Exception("No English or Hindi transcript found for this video.")
+    except VideoUnavailable:
+        raise Exception("Video unavailable. It may be deleted, private, or the URL is invalid.")
     except Exception:
         raise Exception("Video unavailable. It may be deleted, private, or the URL is invalid.")
 

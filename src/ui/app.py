@@ -451,6 +451,8 @@ defaults = {
     "chain": None,
     "retriever": None,
     "video_id": None,
+    "source_type": None,
+    "source_label": None,
     "messages": [],
     "pending_prompt": None,
 }
@@ -478,42 +480,108 @@ with st.sidebar:
     )
     st.divider()
 
-    video_input = st.text_input(
-        "YouTube Video URL or ID",
-        value="sRH-XlBE2cQ",
-        placeholder="https://www.youtube.com/watch?v=...",
+    input_mode = st.radio(
+        "Transcript source",
+        ["YouTube URL", "Paste Transcript"],
+        horizontal=True,
+        key="input_mode",
     )
+
+    video_input = ""
+    pasted_title = ""
+    pasted_text = ""
+    if input_mode == "YouTube URL":
+        video_input = st.text_input(
+            "YouTube Video URL or ID",
+            value="sRH-XlBE2cQ",
+            placeholder="https://www.youtube.com/watch?v=...",
+        )
+    else:
+        pasted_title = st.text_input(
+            "Video title / label (optional)",
+            placeholder="e.g., My Lecture Recording",
+            key="pasted_title",
+        )
+        pasted_text = st.text_area(
+            "Paste video transcript",
+            height=200,
+            placeholder="Paste English or Hindi transcript here...",
+            key="pasted_transcript",
+        )
 
     col1, col2 = st.columns([3, 2])
     with col1:
-        load_clicked = st.button("Load Video", type="primary", width="stretch")
+        load_clicked = st.button(
+            "Load Video" if input_mode == "YouTube URL" else "Load Transcript",
+            type="primary",
+            width="stretch",
+        )
     with col2:
         if st.button("Clear Chat", width="stretch", disabled=not st.session_state.messages):
             st.session_state.messages = []
             st.rerun()
 
     if load_clicked:
-        with st.spinner("Fetching transcript & building vector store..."):
-            try:
-                vid = extract_video_id(video_input)
-                text = get_transcript(vid)
-                chunks = split_transcript(text, vid)
-                vs = build_vector_store(chunks)
+        if input_mode == "Paste Transcript" and not pasted_text.strip():
+            st.warning("Please paste a transcript before loading.")
+        else:
+            spinner_text = (
+                "Fetching transcript & building vector store..."
+                if input_mode == "YouTube URL"
+                else "Building vector store..."
+            )
+            with st.spinner(spinner_text):
+                try:
+                    if input_mode == "YouTube URL":
+                        vid = extract_video_id(video_input)
+                        text = get_transcript(vid)
+                        source_type = "youtube"
+                        source_label = vid
+                        video_id = vid
+                        success_message = "Video indexed and ready!"
+                        chunks = split_transcript(text, vid)
+                    else:
+                        source_label = pasted_title.strip() or "Pasted Transcript"
+                        source_type = "pasted"
+                        video_id = None
+                        success_message = "Transcript indexed and ready!"
+                        chunks = split_transcript(pasted_text, "pasted_transcript")
 
-                retriever = get_multiquery_reranking_retriever(vs)
+                    vs = build_vector_store(chunks)
 
-                st.session_state.chain = build_rag_chain(retriever)
-                st.session_state.retriever = retriever
-                st.session_state.video_id = vid
-                st.session_state.messages = []
-                st.session_state.pending_prompt = None
+                    retriever = get_multiquery_reranking_retriever(vs)
 
-                st.success("Video indexed and ready!")
-            except Exception as e:
-                st.error(f"Error loading video: {e}")
+                    st.session_state.chain = build_rag_chain(retriever)
+                    st.session_state.retriever = retriever
+                    st.session_state.video_id = video_id
+                    st.session_state.source_type = source_type
+                    st.session_state.source_label = source_label
+                    st.session_state.messages = []
+                    st.session_state.pending_prompt = None
 
-    # Show active video preview card
-    if st.session_state.video_id:
+                    st.success(success_message)
+                except Exception as e:
+                    if input_mode == "YouTube URL":
+                        st.error(f"Error loading video: {e}")
+                    else:
+                        st.error(f"Error loading transcript: {e}")
+
+    # Show active source preview card
+    if st.session_state.source_type == "pasted" and st.session_state.source_label:
+        safe_label = html.escape(st.session_state.source_label, quote=True)
+        st.divider()
+        st.markdown(
+            f"""
+<div class="video-card">
+    <div class="video-card-footer">
+        <span class="video-card-note">{safe_label}</span>
+        <span class="status-badge">● Active Transcript</span>
+    </div>
+</div>
+""",
+            unsafe_allow_html=True,
+        )
+    elif st.session_state.video_id:
         vid = st.session_state.video_id
         safe_vid = html.escape(vid, quote=True)
         st.divider()
@@ -569,7 +637,7 @@ if st.session_state.chain is None:
         </svg>
     </div>
     <div class="empty-state-title">Load a video to get started</div>
-    <p class="empty-state-text">Paste a YouTube URL or video ID in the sidebar and click <strong>Load Video</strong>. We'll fetch the transcript, index it, and have your answers ready in seconds.</p>
+    <p class="empty-state-text">Paste a YouTube URL or video ID in the sidebar and click <strong>Load Video</strong>, or switch to <strong>Paste Transcript</strong> if YouTube blocks cloud requests. We'll index the transcript and have your answers ready in seconds.</p>
     <div class="empty-state-hint">Use the sidebar to load your first video</div>
 </div>
 """,
@@ -625,6 +693,8 @@ if question:
                             "tags": ["tubetalk-ai", "streamlit"],
                             "metadata": {
                                 "video_id": st.session_state.video_id,
+                                "source_type": st.session_state.source_type,
+                                "source_label": st.session_state.source_label,
                                 "model": "openai/gpt-oss-120b",
                             },
                         }

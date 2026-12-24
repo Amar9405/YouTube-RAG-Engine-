@@ -13,3 +13,4 @@ sentence-transformers
 huggingface-hub
 tiktoken
 youtube-transcript-api
+requests
